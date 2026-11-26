@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaTrack | Water Consumption and Bill Estimator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <a href="#home" class="logo">💧 AquaTrack</a>
+    <nav>
+      <a href="#estimator">Estimator</a>
+      <a href="#usage">Daily Usage</a>
+      <a href="#history">History</a>
+      <a href="#tips">Tips</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero">
+      <h1>Track your water. Estimate your bill.</h1>
+      <p>See how much water you use, what it may cost, and where you can save.</p>
+      <a href="#estimator" class="btn btn-light">Estimate My Bill</a>
+    </section>
+
+    <!-- BILL ESTIMATOR -->
+    <section id="estimator" class="section">
+      <h2>Bill Estimator</h2>
+      <p class="subtitle">Enter your meter readings in cubic meters (m³).</p>
+
+      <div class="grid">
+        <form id="billForm" class="card" novalidate>
+          <label for="month">Billing month</label>
+          <input type="month" id="month" required>
+
+          <label for="customerType">Customer type</label>
+          <select id="customerType">
+            <option value="residential">Residential</option>
+            <option value="commercial">Commercial</option>
+          </select>
+
+          <div class="row">
+            <div>
+              <label for="previous">Previous reading</label>
+              <input type="number" id="previous" min="0" step="0.01" placeholder="e.g. 1200">
+            </div>
+            <div>
+              <label for="current">Current reading</label>
+              <input type="number" id="current" min="0" step="0.01" placeholder="e.g. 1225">
+            </div>
+          </div>
+
+          <details>
+            <summary>Edit rates and charges</summary>
+            <p class="note">These are sample rates. Replace them with the rates from your water provider.</p>
+            <div class="row">
+              <div>
+                <label for="minimum">Minimum (first 10 m³), ₱</label>
+                <input type="number" id="minimum" min="0" step="0.01">
+              </div>
+              <div>
+                <label for="tier2">11–20 m³, ₱ per m³</label>
+                <input type="number" id="tier2" min="0" step="0.01">
+              </div>
+              <div>
+                <label for="tier3">21–30 m³, ₱ per m³</label>
+                <input type="number" id="tier3" min="0" step="0.01">
+              </div>
+              <div>
+                <label for="tier4">Above 30 m³, ₱ per m³</label>
+                <input type="number" id="tier4" min="0" step="0.01">
+              </div>
+              <div>
+                <label for="envFee">Environmental fee, %</label>
+                <input type="number" id="envFee" min="0" step="0.01" value="5">
+              </div>
+              <div>
+                <label for="tax">Tax, %</label>
+                <input type="number" id="tax" min="0" step="0.01" value="12">
+              </div>
+            </div>
+          </details>
+
+          <p id="error" class="error" role="alert"></p>
+          <button type="submit" class="btn">Calculate Bill</button>
+        </form>
+
+        <div class="card result" aria-live="polite">
+          <h3>Estimated Total</h3>
+          <p id="total" class="total">₱0.00</p>
+          <p id="consumption">Consumption: 0 m³</p>
+          <span id="level" class="badge">Waiting for input</span>
+
+          <table>
+            <thead>
+              <tr><th>Breakdown</th><th>Amount</th></tr>
+            </thead>
+            <tbody id="breakdown">
+              <tr><td colspan="2">No calculation yet.</td></tr>
+            </tbody>
+          </table>
+
+          <button type="button" id="saveBtn" class="btn btn-outline" disabled>Save to History</button>
+          <p id="saveMessage" class="note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- DAILY USAGE CALCULATOR -->
+    <section id="usage" class="section">
+      <h2>Daily Usage Calculator</h2>
+      <p class="subtitle">Enter totals for your whole household per day. Liters per activity are rough assumptions.</p>
+
+      <div class="grid">
+        <div class="card">
+          <label for="shower">Shower minutes (9 L per minute)</label>
+          <input type="number" class="activity" id="shower" data-liters="9" min="0" value="30">
+
+          <label for="flush">Toilet flushes (6 L each)</label>
+          <input type="number" class="activity" id="flush" data-liters="6" min="0" value="12">
+
+          <label for="faucet">Faucet minutes (6 L per minute)</label>
+          <input type="number" class="activity" id="faucet" data-liters="6" min="0" value="15">
+
+          <label for="laundry">Laundry loads (70 L each; use 0.5 for every other day)</label>
+          <input type="number" class="activity" id="laundry" data-liters="70" min="0" step="0.1" value="0.5">
+
+          <label for="garden">Garden hose minutes (15 L per minute)</label>
+          <input type="number" class="activity" id="garden" data-liters="15" min="0" value="0">
+        </div>
+
+        <div class="card result">
+          <h3>Your Estimated Use</h3>
+          <p id="dailyLiters" class="total">0 L</p>
+          <p>per day</p>
+          <p id="monthlyUse"></p>
+          <button type="button" id="useEstimate" class="btn">Use in Bill Estimator</button>
+          <p class="note">This sets the previous reading to 0 and the current reading to your 30-day estimate.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="history" class="section">
+      <h2>Consumption History</h2>
+      <p class="subtitle">Your latest 12 saved months, stored only in this browser.</p>
+      <div class="card">
+        <div id="chart" class="chart"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Month</th><th>Usage</th><th>Estimated bill</th></tr>
+            </thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+        <button type="button" id="clearBtn" class="btn btn-outline">Clear History</button>
+      </div>
+    </section>
+
+    <!-- TIPS -->
+    <section id="tips" class="section">
+      <h2>Water-Saving Tips</h2>
+      <div class="tips">
+        <article class="card"><h3>🚿 Shorter showers</h3><p>Cut a few minutes and turn off the water while soaping.</p></article>
+        <article class="card"><h3>🔧 Fix leaks</h3><p>Close all taps and check the meter. If it still moves, you may have a leak.</p></article>
+        <article class="card"><h3>👕 Full laundry loads</h3><p>Wash full loads and reuse rinse water for cleaning floors.</p></article>
+        <article class="card"><h3>🌱 Water plants wisely</h3><p>Water early or late in the day, using a watering can.</p></article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>AquaTrack · Estimates only. Your actual bill depends on your water provider.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
